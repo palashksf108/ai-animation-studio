@@ -163,10 +163,13 @@ def render_final_mp4(
         if on_encoding_start:
             on_encoding_start()
         try:
-            if not proc.stdin.closed:
+            if proc.stdin and not proc.stdin.closed:
+                proc.stdin.flush()
                 proc.stdin.close()
         except (BrokenPipeError, OSError, ValueError):
             pass
+        # Prevent Python 3.12 subprocess.communicate() from flushing an already-closed stdin
+        proc.stdin = None
         _, stderr_bytes = proc.communicate(timeout=180)
     except Exception as exc:
         err_tail = ""
