@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: ai-animation-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: LOW_MEMORY_MODE
+        value: "1"
