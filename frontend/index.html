@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI ANIMATION STUDIO — Create Professional 2D Animated Videos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🎬</div>
+        <div>
+          <span class="brand-name">AI ANIMATION STUDIO</span>
+          <span class="brand-badge">20s · 4 Continuous Scenes · 2D Studio</span>
+        </div>
+      </div>
+      <nav class="top-links" aria-label="Studio Navigation">
+        <a href="#studio">Studio</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#google-sites">Google Sites Embed</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- Hero & Generator Card -->
+    <section id="studio" class="hero-section">
+      <div class="hero-copy">
+        <div class="pill-tag">✨ 100% Automatic 2D Animation Pipeline</div>
+        <h1>Create Professional 2D Animated Videos with Just One Prompt!</h1>
+        <p class="hero-sub">
+          Enter a short idea below and choose <strong>Hindi</strong> or <strong>English</strong>.
+          Our AI writes a continuous 4-scene script, designs consistent 2D characters, animates every scene,
+          adds neural voiceover + music + sound effects, and renders a ready-to-download <strong>20-second MP4</strong>.
+        </p>
+      </div>
+
+      <div class="studio-card">
+        <form id="generate-form" class="studio-form">
+          <div class="field-group">
+            <label for="prompt-input">Story Prompt</label>
+            <textarea
+              id="prompt-input"
+              rows="3"
+              required
+              maxlength="500"
+              placeholder="Example: A clever fox meets a thirsty crow in a beautiful forest."
+            ></textarea>
+            <div class="sample-chips">
+              <span>Try a sample:</span>
+              <button type="button" class="chip-btn" data-sample="A clever fox meets a thirsty crow in a beautiful forest." data-lang="hi">
+                🦊 Fox &amp; Crow (Hindi)
+              </button>
+              <button type="button" class="chip-btn" data-sample="A clever fox meets a thirsty crow in a beautiful forest." data-lang="en">
+                🦊 Fox &amp; Crow (English)
+              </button>
+              <button type="button" class="chip-btn" data-sample="A kind robot helps a young girl plant trees in a village." data-lang="en">
+                🤖 Robot &amp; Girl
+              </button>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="field-group">
+              <label for="language-select">Language (Only Hindi / English)</label>
+              <select id="language-select">
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="voice-select">Voiceover</label>
+              <select id="voice-select">
+                <option value="male">Male Voice</option>
+                <option value="female">Female Voice</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="aspect-select">Video Format</label>
+              <select id="aspect-select">
+                <option value="16:9">16:9 Landscape (1920×1080)</option>
+                <option value="9:16">9:16 Vertical Shorts (1080×1920)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <div class="constraints-note">
+              <span>⏱ Strictly 20 Seconds</span>
+              <span>🎞️ Exactly 4 × 5s Continuous Scenes</span>
+              <span>🔊 Voice + Music + SFX</span>
+            </div>
+            <button id="generate-btn" type="submit" class="btn-generate">
+              ✨ Generate Animation
+            </button>
+          </div>
+        </form>
+
+        <!-- Real-Time Backend Progress Panel -->
+        <section id="progress-panel" class="progress-panel" hidden aria-live="polite">
+          <div class="progress-header">
+            <div>
+              <span class="status-dot" id="status-dot"></span>
+              <strong id="progress-step-label">Understanding Prompt</strong>
+            </div>
+            <span id="progress-pct-label">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <ul id="steps-timeline" class="steps-timeline"></ul>
+          <div id="error-box" class="error-box" hidden>
+            <p id="error-message"></p>
+            <button id="retry-btn" type="button" class="btn-retry">↻ Retry Generation</button>
+          </div>
+        </section>
+
+        <!-- Final Video Preview & Download Panel -->
+        <section id="result-panel" class="result-panel" hidden>
+          <div class="result-header">
+            <div>
+              <span class="ready-badge">✅ Video Ready</span>
+              <h2 id="result-title">Your 20-Second Animated Story</h2>
+              <p id="result-concept" class="result-concept"></p>
+            </div>
+            <a id="download-btn" class="btn-download" href="#" download>
+              ⬇️ Download MP4
+            </a>
+          </div>
+
+          <div class="video-stage">
+            <video id="video-player" controls playsinline preload="metadata"></video>
+          </div>
+
+          <div id="video-meta-grid" class="meta-grid"></div>
+
+          <div class="scenes-breakdown">
+            <h3>4 Continuous Scenes (0–20 Seconds)</h3>
+            <div id="scenes-grid" class="scenes-grid"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Simple Instructions -->
+    <section id="how-it-works" class="info-section">
+      <h2>How It Works</h2>
+      <div class="info-cards">
+        <article class="info-card">
+          <span class="step-num">01</span>
+          <h3>Enter Short Prompt</h3>
+          <p>Type any short story idea like <em>"A clever fox meets a thirsty crow in a beautiful forest."</em></p>
+        </article>
+        <article class="info-card">
+          <span class="step-num">02</span>
+          <h3>Choose Hindi or English</h3>
+          <p>Select your narration language, male or female voice, and 16:9 or 9:16 format.</p>
+        </article>
+        <article class="info-card">
+          <span class="step-num">03</span>
+          <h3>Automatic 20s Production</h3>
+          <p>AI generates the 4-scene continuous script, 2D character animation, voiceover, music &amp; MP4 video.</p>
+        </article>
+        <article class="info-card">
+          <span class="step-num">04</span>
+          <h3>Preview &amp; Download MP4</h3>
+          <p>Watch your 20-second animated video directly in the studio and download the watermark-free MP4.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Google Sites Embed Ready Banner -->
+    <section id="google-sites" class="info-section">
+      <div class="embed-box">
+        <div>
+          <h2>Google Sites Embed Ready</h2>
+          <p>
+            This application sends <code>frame-ancestors</code> CSP headers permitting <code>https://sites.google.com</code>,
+            keeps all AI &amp; FFmpeg rendering on the backend, and works inside a responsive Google Sites Embed URL frame.
+          </p>
+        </div>
+        <div class="embed-steps">
+          <strong>Quick Google Sites Steps:</strong>
+          <span>Open <code>sites.google.com</code> → Insert → Embed → By URL → Paste your HTTPS Studio URL → Publish.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>AI ANIMATION STUDIO · Free &amp; Open-Source 2D Animation Pipeline (FastAPI + Pillow + Edge-TTS + FFmpeg)</span>
+      <span>Max Duration: 20s · 4 Continuous Scenes · Hindi &amp; English</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
