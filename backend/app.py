@@ -36,10 +36,10 @@ app.add_middleware(
 @app.middleware("http")
 async def google_sites_embed_headers(request: Request, call_next):
     response = await call_next(request)
-    # Explicitly permit embedding inside Google Sites iframes while restricting to trusted Google/self origins
+    # Explicitly permit embedding inside Google Sites iframes (including gstatic embed wrapper)
     response.headers["Content-Security-Policy"] = (
         "frame-ancestors 'self' https://sites.google.com https://*.sites.google.com "
-        "https://*.googleusercontent.com https://*.google.com;"
+        "https://*.googleusercontent.com https://*.google.com https://*.gstatic.com;"
     )
     if "X-Frame-Options" in response.headers:
         del response.headers["X-Frame-Options"]

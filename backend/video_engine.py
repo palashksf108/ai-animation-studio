@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import os
 import re
 import subprocess
@@ -16,10 +17,16 @@ ASPECT_RESOLUTIONS: Dict[str, Tuple[int, int]] = {
     "9:16": (1080, 1920),
 }
 
-# Render canvas size in Python, scaled via FFmpeg SIMD to full target resolution for fast CPU throughput
+# Render canvas size in Python
 RENDER_CANVAS: Dict[str, Tuple[int, int]] = {
     "16:9": (1280, 720),
     "9:16": (720, 1280),
+}
+
+# Memory-safe resolution for 512 MB RAM cloud free tiers (Render Free)
+LOW_MEM_CANVAS: Dict[str, Tuple[int, int]] = {
+    "16:9": (854, 480),
+    "9:16": (480, 854),
 }
 
 
@@ -79,9 +86,14 @@ def render_final_mp4(
 ) -> Dict[str, Any]:
     ratio = aspect_ratio if aspect_ratio in ASPECT_RESOLUTIONS else "16:9"
     low_mem = os.environ.get("LOW_MEMORY_MODE", "") == "1" or os.environ.get("RENDER", "") == "true"
-    ren_w, ren_h = RENDER_CANVAS[ratio]
-    out_w, out_h = RENDER_CANVAS[ratio] if low_mem else ASPECT_RESOLUTIONS[ratio]
+    if low_mem:
+        ren_w, ren_h = LOW_MEM_CANVAS[ratio]
+        out_w, out_h = ren_w, ren_h
+    else:
+        ren_w, ren_h = RENDER_CANVAS[ratio]
+        out_w, out_h = ASPECT_RESOLUTIONS[ratio]
     os.makedirs(os.path.dirname(out_mp4), exist_ok=True)
+    gc.collect()
 
     cmd = [
         _ffmpeg_exe(),
@@ -104,7 +116,8 @@ def render_final_mp4(
     if (out_w, out_h) != (ren_w, ren_h):
         cmd.extend(["-vf", f"scale={out_w}:{out_h}:flags=bicubic"])
     if low_mem:
-        cmd.extend(["-threads", "1"])
+        # Disable lookahead/bframe buffers so x264 stays well within 512 MB RAM containers
+        cmd.extend(["-threads", "1", "-x264-params", "rc-lookahead=8:ref=1:bframes=0:sync-lookahead=0"])
 
     cmd.extend(
         [
@@ -113,13 +126,13 @@ def render_final_mp4(
             "-preset",
             "ultrafast",
             "-crf",
-            "22" if low_mem else "21",
+            "23" if low_mem else "21",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
             "aac",
             "-b:a",
-            "160k" if low_mem else "192k",
+            "128k" if low_mem else "192k",
             "-ar",
             "44100",
             "-t",
@@ -149,11 +162,21 @@ def render_final_mp4(
         )
         if on_encoding_start:
             on_encoding_start()
-        proc.stdin.close()
+        try:
+            if not proc.stdin.closed:
+                proc.stdin.close()
+        except (BrokenPipeError, OSError, ValueError):
+            pass
         _, stderr_bytes = proc.communicate(timeout=180)
     except Exception as exc:
-        proc.kill()
-        raise VideoRenderError(f"Video rendering interrupted: {exc}") from exc
+        err_tail = ""
+        try:
+            proc.kill()
+            _, stderr_bytes = proc.communicate(timeout=5)
+            err_tail = (stderr_bytes or b"").decode("utf-8", errors="ignore")[-300:]
+        except Exception:
+            pass
+        raise VideoRenderError(f"Video rendering interrupted: {exc} {err_tail}".strip()) from exc
 
     if proc.returncode != 0:
         err_tail = (stderr_bytes or b"").decode("utf-8", errors="ignore")[-400:]
